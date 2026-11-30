@@ -1,18 +1,11 @@
 @model IEnumerable<Todo_Application.Models.Todo>
-
-@* @{
-    ViewData["Title"] = "Index";
-} *@
-
 <h3>Index</h3>
-
 @if (User.IsInRole("User"))
 {
     <p>
-        <a asp-action="Create">Create New</a>
+        <a asp-action="Create" class="btn btn-primary w-100 row-cols-md-auto mb-3">Create New</a>
     </p>
 }
-
 <form asp-action="Index" method="get" class="row mb-3">
     <div class="col-md-4">
         <input type="text" name="searchString" value="@ViewBag.Pagination?.SearchString" class="form-control" placeholder="Search by title, or user"/>
@@ -29,6 +22,9 @@
         <a asp-action="Index" class="btn btn-secondary">Clear</a>
     </div>
 </form>
+
+@* Desktop / Tablet - Your original table *@
+<div class="d-none d-md-block">
 <table class="table">
     <thead>
         <tr>
@@ -100,5 +96,44 @@
 }
     </tbody>
 </table>
+</div>
+
+@* Mobile only - Cards, no scrollbar *@
+<div class="d-md-none">
+@foreach (var item in Model) {
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <h5 class="card-title mb-1">@Html.DisplayFor(model => item.Title)</h5>
+                @if (item.isComplted)
+                {
+                    <i class="bi bi-check-circle-fill text-success fs-4"></i>
+                }
+                else
+                {
+                    <i class="bi bi-x-circle-fill text-danger fs-4"></i>
+                }
+            </div>
+            <p class="card-text text-muted mb-2">@Html.DisplayFor(model => item.Description)</p>
+            <p class="mb-1"><small>Created: @Html.DisplayFor(model => item.DateCreated)</small></p>
+            <p class="mb-1"><small>Due: @Html.DisplayFor(model => item.DueDate)</small></p>
+            <p class="mb-3"><small>User: @Html.DisplayFor(model => item.User.UserName)</small></p>
+
+            @if (User.IsInRole("User"))
+            {
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary flex-fill">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger flex-fill">Delete</a>
+                    <form asp-action="Toggle" asp-route-id="@item.Id" method="post" class="flex-fill">
+                        <button type="submit" class="btn btn-sm w-100 @(item.isComplted? "btn-success":"btn-outline-secondary")">
+                            @(item.isComplted ? "Completed":"Mark Complete")
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+}
+</div>
 
 <partial name="_Pagination" model="ViewBag.Pagination"/>
