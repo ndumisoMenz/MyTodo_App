@@ -44,7 +44,7 @@ Push to `main` > Build > Test > Docker Build > Push to GHCR > Deploy to Render
 
 ## ▶️ Run Locally
 
-Need: .NET 8 SDK, PostgreSQL
+Need: .NET 9 SDK, PostgreSQL
 
 ```bash
 git clone [your-repo-link]
